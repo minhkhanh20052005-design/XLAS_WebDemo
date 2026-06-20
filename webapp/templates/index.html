@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HemoScan AI – Phân Loại Tế Bào Máu</title>
+  <meta name="description" content="Hệ thống AI phân loại tế bào máu từ ảnh kính hiển vi sử dụng mô hình ResNet50 với độ chính xác cao." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ===== BACKGROUND PARTICLES ===== -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="18" stroke="url(#logoGrad)" stroke-width="2.5"/>
+            <circle cx="20" cy="20" r="8" fill="url(#logoGrad)" opacity="0.3"/>
+            <circle cx="20" cy="20" r="4" fill="url(#logoGrad)"/>
+            <circle cx="12" cy="12" r="3" fill="url(#logoGrad2)" opacity="0.7"/>
+            <circle cx="28" cy="12" r="2" fill="url(#logoGrad2)" opacity="0.5"/>
+            <circle cx="10" cy="26" r="2.5" fill="url(#logoGrad2)" opacity="0.6"/>
+            <circle cx="30" cy="28" r="2" fill="url(#logoGrad2)" opacity="0.4"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#00B4D8"/>
+                <stop offset="100%" stop-color="#0077B6"/>
+              </linearGradient>
+              <linearGradient id="logoGrad2" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#90E0EF"/>
+                <stop offset="100%" stop-color="#00B4D8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">HemoScan</span>
+          <span class="logo-badge">AI</span>
+        </div>
+      </div>
+      <div class="header-info">
+        <div class="status-badge" id="statusBadge">
+          <span class="status-dot"></span>
+          <span>Hệ thống sẵn sàng</span>
+        </div>
+        <div class="model-tag">ResNet50 · 4 classes</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-label">
+        <span class="pulse-dot"></span>
+        Phân tích hình ảnh học máy
+      </div>
+      <h1 class="hero-title">
+        Phân Loại <span class="gradient-text">Tế Bào Máu</span><br/>
+        Bằng Trí Tuệ Nhân Tạo
+      </h1>
+      <p class="hero-subtitle">
+        Tải lên ảnh kính hiển vi để nhận diện tế bào bạch cầu với xác suất chi tiết.<br/>
+        Mô hình ResNet50 được huấn luyện trên tập dữ liệu y tế chuyên biệt.
+      </p>
+
+      <!-- Cell types info bar -->
+      <div class="cell-types-bar">
+        <div class="cell-type-chip eosinophil">
+          <span class="cell-dot" style="background:#E63946"></span>Eosinophil
+        </div>
+        <div class="cell-type-chip lymphocyte">
+          <span class="cell-dot" style="background:#4361EE"></span>Lymphocyte
+        </div>
+        <div class="cell-type-chip monocyte">
+          <span class="cell-dot" style="background:#F4A261"></span>Monocyte
+        </div>
+        <div class="cell-type-chip neutrophil">
+          <span class="cell-dot" style="background:#2EC4B6"></span>Neutrophil
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN WORKSPACE ===== -->
+  <main class="workspace">
+    <div class="workspace-grid">
+
+      <!-- LEFT: Upload Panel -->
+      <div class="panel upload-panel" id="uploadPanel">
+        <div class="panel-header">
+          <div class="panel-icon upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="panel-title">Tải ảnh lên</h2>
+            <p class="panel-subtitle">JPG, PNG, BMP, TIFF · Tối đa 16MB</p>
+          </div>
+        </div>
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-inner" id="dropZoneInner">
+            <div class="drop-icon-wrap">
+              <div class="drop-icon-ring"></div>
+              <svg class="drop-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="28" stroke="url(#dropGrad)" stroke-width="2" stroke-dasharray="6 4"/>
+                <path d="M22 34 L32 24 L42 34" stroke="url(#dropGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="32" y1="24" x2="32" y2="44" stroke="url(#dropGrad)" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M22 48 h20" stroke="url(#dropGrad)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+                <defs>
+                  <linearGradient id="dropGrad" x1="4" y1="4" x2="60" y2="60">
+                    <stop offset="0%" stop-color="#00B4D8"/>
+                    <stop offset="100%" stop-color="#0077B6"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <p class="drop-text">Kéo thả ảnh vào đây</p>
+            <p class="drop-subtext">hoặc</p>
+            <label for="fileInput" class="btn-upload" id="btnUpload">
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+              </svg>
+              Chọn ảnh từ máy tính
+            </label>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+          </div>
+
+          <!-- Preview inside drop zone -->
+          <div class="image-preview-wrap hidden" id="imagePreviewWrap">
+            <img id="imagePreview" class="image-preview" alt="Preview ảnh kính hiển vi" />
+            <div class="image-overlay">
+              <div class="image-info" id="imageInfo"></div>
+              <button class="btn-change" id="btnChange">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                </svg>
+                Đổi ảnh
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <button class="btn-analyze" id="btnAnalyze" disabled>
+          <span class="btn-analyze-inner" id="btnAnalyzeInner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35"/>
+              <path d="M11 8v6M8 11h6"/>
+            </svg>
+            Phân tích tế bào
+          </span>
+          <span class="btn-analyze-loading hidden" id="btnAnalyzeLoading">
+            <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 11-6.219-8.56"/>
+            </svg>
+            Đang phân tích...
+          </span>
+        </button>
+
+        <!-- Tips -->
+        <div class="tips-box">
+          <div class="tip-header">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+            </svg>
+            Mẹo để có kết quả tốt nhất
+          </div>
+          <ul class="tip-list">
+            <li>Sử dụng ảnh kính hiển vi độ phân giải cao</li>
+            <li>Đảm bảo ảnh không bị mờ hoặc nhiễu</li>
+            <li>Tế bào nên rõ ràng và đủ sáng</li>
+            <li>Định dạng JPG hoặc PNG được khuyến dùng</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- RIGHT: Results Panel -->
+      <div class="panel results-panel" id="resultsPanel">
+
+        <!-- Empty state -->
+        <div class="results-empty" id="resultsEmpty">
+          <div class="empty-illustration">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="50" stroke="url(#emptyGrad)" stroke-width="1.5" stroke-dasharray="8 5" opacity="0.4"/>
+              <circle cx="60" cy="60" r="35" stroke="url(#emptyGrad)" stroke-width="1.5" opacity="0.3"/>
+              <circle cx="60" cy="60" r="20" fill="url(#emptyGrad)" opacity="0.1"/>
+              <circle cx="60" cy="60" r="10" fill="url(#emptyGrad)" opacity="0.2"/>
+              <circle cx="40" cy="38" r="5" fill="url(#emptyGrad)" opacity="0.3"/>
+              <circle cx="80" cy="42" r="4" fill="url(#emptyGrad)" opacity="0.25"/>
+              <circle cx="35" cy="75" r="4" fill="url(#emptyGrad)" opacity="0.2"/>
+              <circle cx="85" cy="78" r="3" fill="url(#emptyGrad)" opacity="0.3"/>
+              <defs>
+                <linearGradient id="emptyGrad" x1="10" y1="10" x2="110" y2="110">
+                  <stop offset="0%" stop-color="#00B4D8"/>
+                  <stop offset="100%" stop-color="#0077B6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h3 class="empty-title">Chưa có kết quả</h3>
+          <p class="empty-desc">Tải lên ảnh kính hiển vi và nhấn<br/><strong>Phân tích tế bào</strong> để bắt đầu.</p>
+        </div>
+
+        <!-- Results Content -->
+        <div class="results-content hidden" id="resultsContent">
+
+          <!-- Predicted Class Card -->
+          <div class="result-hero-card" id="resultHeroCard">
+            <div class="result-cell-icon" id="resultCellIcon"></div>
+            <div class="result-class-info">
+              <div class="result-label-small">Loại tế bào được phát hiện</div>
+              <div class="result-class-name" id="resultClassName"></div>
+              <div class="result-class-vi" id="resultClassVi"></div>
+              <div class="result-description" id="resultDescription"></div>
+            </div>
+            <div class="result-confidence-badge" id="resultConfidenceBadge">
+              <div class="confidence-value" id="confidenceValue"></div>
+              <div class="confidence-label">Độ tin cậy</div>
+            </div>
+          </div>
+
+          <!-- Probability Chart -->
+          <div class="prob-section">
+            <div class="prob-header">
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/>
+              </svg>
+              <h3>Phân phối xác suất</h3>
+            </div>
+            <div class="prob-bars" id="probBars"></div>
+          </div>
+
+          <!-- Image info & metadata -->
+          <div class="meta-section" id="metaSection">
+            <div class="meta-header">
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+              </svg>
+              <h3>Thông tin ảnh</h3>
+            </div>
+            <div class="meta-grid" id="metaGrid"></div>
+          </div>
+
+          <!-- Analyze again -->
+          <button class="btn-again" id="btnAgain">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+            </svg>
+            Phân tích ảnh khác
+          </button>
+        </div>
+
+        <!-- Error state -->
+        <div class="results-error hidden" id="resultsError">
+          <div class="error-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <h3 class="error-title">Có lỗi xảy ra</h3>
+          <p class="error-message" id="errorMessage"></p>
+          <button class="btn-retry" id="btnRetry">Thử lại</button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-logo">HemoScan AI</span>
+        <span class="footer-sep">·</span>
+        <span>Phân loại tế bào bạch cầu</span>
+      </div>
+      <div class="footer-right">
+        <span>ResNet50 · PyTorch · Flask</span>
+        <span class="footer-sep">·</span>
+        <span>4 classes: Eosinophil · Lymphocyte · Monocyte · Neutrophil</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
